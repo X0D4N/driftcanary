@@ -1,9 +1,9 @@
 import unittest
 
+from helpers import FakeFetcher, FakeResponse, html_page
+
 from siteseal.checks import headers
 from siteseal.fetch import FetchError
-
-from helpers import FakeFetcher, FakeResponse, html_page
 
 BASE = "https://example.chatgpt.site/"
 

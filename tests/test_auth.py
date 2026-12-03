@@ -1,8 +1,8 @@
 import unittest
 
-from siteseal.checks import auth
-
 from helpers import FakeFetcher, FakeResponse, html_page
+
+from siteseal.checks import auth
 
 BASE = "https://example.chatgpt.site/"
 

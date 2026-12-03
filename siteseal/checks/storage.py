@@ -22,7 +22,7 @@ import urllib.parse
 
 from ..fetch import FetchError, PoliteFetcher, RateLimited
 from ..model import Finding
-from .secrets import _AssetCollector, _same_origin, MAX_JS_ASSETS
+from .secrets import MAX_JS_ASSETS, _AssetCollector, _same_origin
 
 FETCH_URL = re.compile(r"""(?:fetch|axios\.(?:get|post)|XMLHttpRequest|open)\s*\(\s*['"`]([^'"`\s]+)['"`]""")
 GUESS_ROUTES = ["/api/data", "/api/store", "/api/kv", "/api/db", "/api/items",

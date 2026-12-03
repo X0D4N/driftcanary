@@ -11,7 +11,6 @@ import html as htmlmod
 import json
 import sys
 
-
 _SEV_COLOR = {
     "PASS": "\033[32m", "FAIL": "\033[31m", "WARN": "\033[33m",
     "UNKNOWN": "\033[90m", "INFO": "\033[36m",

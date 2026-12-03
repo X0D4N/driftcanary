@@ -99,7 +99,8 @@ class TestE2E(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_cli_json_valid(self):
-        import io, json
+        import io
+        import json
         from contextlib import redirect_stdout
         buf = io.StringIO()
         with redirect_stdout(buf):

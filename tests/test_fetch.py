@@ -2,9 +2,9 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from siteseal.fetch import FetchError, PoliteFetcher, RateLimited
-
 from helpers import FakeResponse  # noqa: F401  (keeps helpers importable pattern)
+
+from siteseal.fetch import FetchError, PoliteFetcher, RateLimited
 
 
 class TestSSRFGuard(unittest.TestCase):

@@ -17,7 +17,7 @@ import urllib.parse
 
 from ..fetch import FetchError, PoliteFetcher, RateLimited
 from ..model import Finding
-from .secrets import _AssetCollector, _same_origin, MAX_JS_ASSETS
+from .secrets import MAX_JS_ASSETS, _AssetCollector, _same_origin
 
 SIGNIN_TEXT = re.compile(r"(?i)sign[\s_-]*in[\s_-]*with[\s_-]*chatgpt")
 AUTH_HINT = re.compile(r"(?i)(chatgpt|openai).{0,40}(oauth|signin|sign-in|/auth|login)|"

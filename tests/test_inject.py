@@ -1,8 +1,8 @@
 import unittest
 
-from siteseal.checks import inject
-
 from helpers import FakeFetcher, FakeResponse, html_page
+
+from siteseal.checks import inject
 
 BASE = "https://example.chatgpt.site/"
 STRONG_CSP = {"content-security-policy": "default-src 'self'"}
