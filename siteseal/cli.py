@@ -6,10 +6,10 @@ import sys
 import urllib.parse
 
 from . import __version__
-from .checks import auth, headers, inject, secrets, storage
-from .fetch import FetchError, PoliteFetcher, RateLimited
 from . import report as reporting
 from . import score as scoring
+from .checks import auth, headers, inject, secrets, storage
+from .fetch import FetchError, PoliteFetcher, RateLimited
 
 
 def _normalize_url(raw):
