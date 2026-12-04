@@ -19,7 +19,7 @@ def fetcher_factory(reflect=False, headers=None):
             if "?" in url and "sitesealprobe7x9" in url:
                 if reflect:
                     return FakeResponse(url, headers=headers or {},
-                                        body=("<html><body>hello sitesealprobe7x9</body></html>").encode())
+                                        body=(b"<html><body>hello sitesealprobe7x9</body></html>"))
                 return FakeResponse(url, headers=headers or {},
                                     body=b"<html><body>hello</body></html>")
             return FakeResponse(BASE, headers=headers or {}, body=html_page())

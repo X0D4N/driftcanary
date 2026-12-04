@@ -156,7 +156,7 @@ class PoliteFetcher:
                                 body[: self.max_bytes], len(body) > self.max_bytes)
             except urllib.error.URLError as exc:
                 raise FetchError("%s: %s" % (current, exc.reason)) from exc
-            except (socket.timeout, TimeoutError):
+            except TimeoutError:
                 raise FetchError("timed out fetching %s" % current) from None
             except OSError as exc:
                 raise FetchError("%s: %s" % (current, exc)) from exc
