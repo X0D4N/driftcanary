@@ -21,7 +21,7 @@ def _hsts(headers):
                        "No Strict-Transport-Security on the main document; first-visit "
                        "traffic can be downgraded to HTTP.",
                        "Serve Strict-Transport-Security: max-age=31536000; includeSubDomains.")
-    m = re.search(r"max-age\s*=\s*(\d+)", v, re.I)
+    m = re.search(r"max-age\s*=\s*(\d+)", v, re.IGNORECASE)
     age = int(m.group(1)) if m else 0
     if age < HSTS_MIN_AGE:
         return Finding("headers", "headers.hsts-weak", "WARN",
