@@ -36,7 +36,7 @@ SENSITIVE_FIELDS = re.compile(
 
 def _looks_like_json(body: bytes):
     s = body.strip()
-    if not s[:1] in b"{[":
+    if s[:1] not in b"{[":
         return None
     try:
         return json.loads(s.decode("utf-8", "replace"))

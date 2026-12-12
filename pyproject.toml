@@ -18,6 +18,15 @@ siteseal = "siteseal.cli:main"
 [project.urls]
 Homepage = "https://github.com/X0D4N/driftcanary"
 
+[project.optional-dependencies]
+# What CI needs. The package itself is dependency-free, on purpose.
+dev = ["pytest>=8", "ruff>=0.17"]
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["siteseal*"]
+
+[tool.ruff.lint]
+# Errors and pyflakes only. The wider style set has never been enforced here and would flag
+# about a hundred pre-existing printf-style formats, which is a separate change, not a lint gate.
+select = ["E4", "E7", "E9", "F"]
