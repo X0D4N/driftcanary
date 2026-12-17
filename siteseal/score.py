@@ -1,8 +1,8 @@
 """Site grading.
 
-Weights per check family sum to 100. FAIL costs the full family weight, WARN
-costs half. UNKNOWN and INFO never move the score — an unassessable surface
-is reported, not punished.
+Weights per check family sum to 100. A family costs its weight at most once:
+any FAIL in it costs the full family weight, a WARN half. UNKNOWN and INFO never
+move the score — an unassessable surface is reported, not punished.
 
 Grades: A >= 90, B >= 75, C >= 60, D >= 40, F < 40.
 
@@ -22,14 +22,17 @@ WEIGHTS = {
 
 
 def grade(findings):
-    score = 100.0
+    # Cap the loss per family at its weight. Charging the full weight again for every
+    # failing finding let four missing headers cost 4 x 30 and grade F, ranking a site
+    # with no CSP above one that leaked a live API key.
+    lost = {}
     for f in findings:
         w = WEIGHTS.get(f.check, 0)
         if f.severity == "FAIL":
-            score -= w
+            lost[f.check] = max(lost.get(f.check, 0.0), float(w))
         elif f.severity == "WARN":
-            score -= w / 2
-    score = max(0.0, min(100.0, score))
+            lost[f.check] = max(lost.get(f.check, 0.0), w / 2)
+    score = max(0.0, min(100.0, 100.0 - sum(lost.values())))
     if score >= 90:
         letter = "A"
     elif score >= 75:

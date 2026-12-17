@@ -25,6 +25,30 @@ class TestScore(unittest.TestCase):
         _, s = score.grade(out)
         self.assertEqual(s, 85.0)
 
+    def test_repeated_fails_in_one_family_cost_the_weight_once(self):
+        out = [F("headers", "FAIL", fid) for fid in ("hsts", "csp", "xfo", "xcto")]
+        letter, s = score.grade(out)
+        self.assertEqual(s, 70.0)  # headers costs 30 once, not 4 x 30
+        self.assertEqual(letter, "C")
+
+    def test_fail_dominates_a_warn_in_the_same_family(self):
+        out = [F("headers", "FAIL"), F("headers", "WARN", "headers.csp-unsafe-inline")]
+        _, s = score.grade(out)
+        self.assertEqual(s, 70.0)
+
+    def test_leaked_secret_outranks_missing_headers(self):
+        missing_headers = [F("headers", "FAIL", fid) for fid in ("hsts", "csp", "xfo", "xcto")]
+        missing_headers.append(F("secrets", "PASS"))
+        leak = [
+            F("headers", "PASS"),
+            F("secrets", "FAIL", "secrets.openai-key"),
+            F("storage", "FAIL", "storage.open-json"),
+            F("inject", "FAIL", "inject.reflected"),
+        ]
+        _, headers_score = score.grade(missing_headers)
+        _, leak_score = score.grade(leak)
+        self.assertLess(leak_score, headers_score)
+
     def test_unknown_never_moves_score(self):
         out = [F("headers", "UNKNOWN"), F("secrets", "INFO"), F("storage", "PASS")]
         letter, s = score.grade(out)
