@@ -56,6 +56,28 @@ class TestSSRFBlocklist(unittest.TestCase):
     def test_allow_private_bypasses(self):
         self.assertTrue(self._check("10.1.2.3", allow_private=True))
 
+    def test_ipv4_mapped_ipv6_blocked(self):
+        """::ffff:a.b.c.d is the IPv4 address it carries, not a public v6."""
+        from siteseal.fetch import FetchError as FE
+        for ip in ("::ffff:127.0.0.1", "::ffff:169.254.169.254",
+                   "::ffff:10.1.2.3", "::ffff:192.168.0.1"):
+            with self.assertRaises(FE, msg=ip):
+                self._check(ip)
+
+    def test_nat64_embedded_private_blocked(self):
+        from siteseal.fetch import FetchError as FE
+        for ip in ("64:ff9b::7f00:1", "64:ff9b::a00:1"):
+            with self.assertRaises(FE, msg=ip):
+                self._check(ip)
+
+    def test_unspecified_blocked(self):
+        from siteseal.fetch import FetchError as FE
+        with self.assertRaises(FE):
+            self._check("::")
+
+    def test_public_ipv6_allowed(self):
+        self.assertTrue(self._check("2606:4700:4700::1111"))
+
 
 class _Handler429(BaseHTTPRequestHandler):
     def do_GET(self):

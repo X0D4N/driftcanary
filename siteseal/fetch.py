@@ -65,6 +65,26 @@ _BLOCKED_NETS = [
 ]
 
 
+# NAT64 well-known prefix: the last 32 bits are an IPv4 address.
+_NAT64_NET = ipaddress.ip_network("64:ff9b::/96")
+
+
+def _judged_addresses(ip):
+    """Every address the guard must judge for one resolved IP.
+
+    An IPv6 address can stand for an IPv4 one - ``::ffff:a.b.c.d`` and the
+    NAT64 ``64:ff9b::/96`` prefix both do - and those have to be judged as
+    the IPv4 address they carry. Otherwise ``::ffff:127.0.0.1`` walks past
+    a blocklist that only knows dotted quads.
+    """
+    yield ip
+    if ip.version == 6:
+        if ip.ipv4_mapped is not None:
+            yield ip.ipv4_mapped
+        if ip in _NAT64_NET:
+            yield ipaddress.IPv4Address(ip.packed[-4:])
+
+
 def _is_public_host(host, allow_private):
     try:
         infos = socket.getaddrinfo(host, None)
@@ -72,12 +92,14 @@ def _is_public_host(host, allow_private):
         raise FetchError("DNS resolution failed for %s: %s" % (host, exc)) from exc
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if ip.is_multicast or any(ip in net for net in _BLOCKED_NETS):
-            if not allow_private:
-                raise FetchError(
-                    "refusing non-public target %s (%s); use --allow-local for local testing"
-                    % (host, ip)
-                )
+        for addr in _judged_addresses(ip):
+            if (addr.is_multicast or addr.is_unspecified
+                    or any(addr in net for net in _BLOCKED_NETS)):
+                if not allow_private:
+                    raise FetchError(
+                        "refusing non-public target %s (%s); use --allow-local for local testing"
+                        % (host, ip)
+                    )
     return True
 
 
