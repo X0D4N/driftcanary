@@ -52,6 +52,27 @@ class TestHeaders(unittest.TestCase):
         out = run_with(h)
         self.assertTrue(any(x.id == "headers.csp-ineffective" for x in out))
 
+    def test_xfo_csp_frame_ancestors_passes_without_header(self):
+        """CSP frame-ancestors supersedes X-Frame-Options."""
+        h = dict(STRONG, **{"content-security-policy": "default-src 'self'; frame-ancestors 'none'"})
+        h.pop("x-frame-options")
+        out = run_with(h)
+        xfo = [x for x in out if x.id.startswith("headers.xfo")]
+        self.assertEqual(len(xfo), 1)
+        self.assertEqual(xfo[0].severity, "PASS", xfo[0].to_dict())
+
+    def test_xfo_csp_frame_ancestors_wildcard_is_weak(self):
+        h = dict(STRONG, **{"content-security-policy": "default-src 'self'; frame-ancestors *"})
+        h.pop("x-frame-options")
+        out = run_with(h)
+        self.assertTrue(any(x.id == "headers.xfo-weak" for x in out))
+
+    def test_xfo_missing_when_neither_header_nor_csp(self):
+        h = dict(STRONG)
+        h.pop("x-frame-options")
+        out = run_with(h)
+        self.assertTrue(any(x.id == "headers.xfo-missing" for x in out))
+
     def test_xfo_allow_from_is_weak(self):
         h = dict(STRONG, **{"x-frame-options": "ALLOW-FROM https://x.example"})
         out = run_with(h)

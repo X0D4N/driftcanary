@@ -76,9 +76,44 @@ def _simple(name, header, good_values, missing_fix, weak_fix=None):
     return check
 
 
-_xfo = _simple("xfo", "x-frame-options", ("deny", "sameorigin"),
-              "Serve X-Frame-Options: DENY (or SAMEORIGIN).",
-              "Use DENY or SAMEORIGIN; ALLOW-FROM is obsolete.")
+def _xfo(headers):
+    """Clickjacking: X-Frame-Options, or its modern replacement in the CSP.
+
+    CSP ``frame-ancestors`` supersedes the legacy header, so a site that
+    ships only frame-ancestors is protected and must not be failed for
+    "missing" X-Frame-Options.
+    """
+    v = headers.get("x-frame-options")
+    if v:
+        low = v.strip().lower()
+        if any(g in low for g in ("deny", "sameorigin")):
+            return Finding("headers", "headers.xfo", "PASS",
+                           "X-Frame-Options set (%s)" % v[:80],
+                           "X-Frame-Options: %s" % v[:160])
+        return Finding("headers", "headers.xfo-weak", "WARN",
+                       "X-Frame-Options set but weak (%s)" % v[:80],
+                       "X-Frame-Options: %s" % v[:160],
+                       "Use DENY or SAMEORIGIN; ALLOW-FROM is obsolete.")
+    csp = headers.get("content-security-policy") or ""
+    m = re.search(r"frame-ancestors\s+([^;]+)", csp, re.IGNORECASE)
+    if m:
+        value = m.group(1).strip()
+        low = value.lower()
+        if "'none'" in low or "'self'" in low:
+            return Finding("headers", "headers.xfo", "PASS",
+                           "Clickjacking blocked by CSP frame-ancestors (%s)" % value[:60],
+                           "Content-Security-Policy: frame-ancestors %s" % value[:160])
+        return Finding("headers", "headers.xfo-weak", "WARN",
+                       "CSP frame-ancestors allows other origins (%s)" % value[:60],
+                       "Content-Security-Policy: frame-ancestors %s" % value[:160],
+                       "Use frame-ancestors 'none' (or 'self') and drop X-Frame-Options.")
+    return Finding("headers", "headers.xfo-missing", "FAIL",
+                   "X-Frame-Options header missing",
+                   "No X-Frame-Options and no CSP frame-ancestors on the main document; "
+                   "the page can be framed by another site.",
+                   "Serve X-Frame-Options: DENY, or CSP frame-ancestors 'none'.")
+
+
 _xcto = _simple("xcto", "x-content-type-options", ("nosniff",),
                "Serve X-Content-Type-Options: nosniff.")
 _rp = _simple("rp", "referrer-policy",
